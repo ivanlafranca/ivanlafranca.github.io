@@ -12,7 +12,7 @@
 
   // name, year, [lon, lat], label offset x, y, alignment
   const city = {
-    Palermo:     ['2001',       [13.36, 38.12], -12,  4, 'right'],
+    Palermo:     ['2001',       [13.36, 38.12],    0, 23, 'center'],
     Zevenbergen: ['2018',       [4.60, 51.65],  -12, -4, 'right'],
     Milan:       ['2020',       [9.19, 45.46],   12,  9, 'left'],
     Konstanz:    ['2022',       [9.18, 47.66],   12,  3, 'left'],
@@ -115,9 +115,7 @@
 
     // cities
     const small = W < 560;
-    for (const [name, [year, p, x0, y0, align0]] of Object.entries(city)) {
-      // on narrow screens Palermo's label goes under its dot, so it doesn't collide with Barcelona's
-      const [dx, dy, align] = small && name === 'Palermo' ? [0, 21, 'center'] : [x0, y0, align0];
+    for (const [name, [year, p, dx, dy, align]] of Object.entries(city)) {
       if (!front(p) || view.zoom < 1.7) continue;
       const [x, y] = projection(p);
       if (name === 'Barcelona' && !calm) {
