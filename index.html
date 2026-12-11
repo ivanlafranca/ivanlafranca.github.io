@@ -282,11 +282,11 @@
   }
   let failed = [];   // your startups that closed, shown briefly as a cross
   function step() {
-    if (Math.random() < .12 && firms.length < 90) firms.push(spawn());
+    if (Math.random() < .045 && firms.length < 35) firms.push(spawn());
     for (const f of firms) {
       f.age++;
       if (f.age > f.turn) { f.drift = -.016; f.turn = Infinity; }
-      f.size += f.drift + f.wave * Math.sin(f.age / 35 + f.phase) + (Math.random() - .5) * .12;
+      f.size += f.drift + f.wave * Math.sin(f.age / 35 + f.phase) + (Math.random() - .5) * .08;
       if (f.age % 4 === 0) { f.trail.push([f.age, f.size]); if (f.trail.length > 30) f.trail.shift(); }
     }
     failed = failed.filter(x => ++x.t < 150);
@@ -319,9 +319,9 @@
   }
   for (let i = 0; i < 500; i++) step();            // start with a populated economy
   for (const el of [c, document.getElementById('launch')]) el.addEventListener('click', () => firms.push(spawn(true)));
-  let visible = true;
+  let visible = true, tickCount = 0;
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(c);
-  (function loop() { if (visible) { if (!calm) step(); draw(); } requestAnimationFrame(loop); })();
+  (function loop() { if (visible) { if (!calm && ++tickCount % 2 === 0) step(); draw(); } requestAnimationFrame(loop); })();
 </script>
 <script src="assets/d3-array.min.js"></script>
 <script src="assets/d3-geo.min.js"></script>
