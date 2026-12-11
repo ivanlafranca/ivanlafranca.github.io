@@ -322,7 +322,7 @@
   for (const el of [c, document.getElementById('launch')]) el.addEventListener('click', () => firms.push(spawn(true)));
   let visible = true, tickCount = 0;
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(c);
-  (function loop() { if (visible) { if (!calm && ++tickCount % 5 < 3) step(); draw(); } requestAnimationFrame(loop); })();
+  (function loop() { if (visible) { if (!calm && ++tickCount % 3 === 0) step(); draw(); } requestAnimationFrame(loop); })();
 </script>
 <script src="assets/d3-array.min.js"></script>
 <script src="assets/d3-geo.min.js"></script>
