@@ -93,6 +93,12 @@
   .mailbox .btn { font-family:Inter,sans-serif; cursor:pointer; color:var(--text); background:none; }
   .mailbox .btn.fill { background:var(--pink); color:var(--black); }
   .mailbox .x { position:absolute; top:10px; right:14px; background:none; border:0; color:var(--muted); font-size:18px; cursor:pointer; }
+  .hero-foot .bio strong, .hero-foot .bio span, .hero-foot .bio em { display:block; }
+  .hero-foot .bio strong { font-size:22px; font-weight:600; line-height:1.35; }
+  .hero-foot .bio span { font-size:17px; margin-top:4px; }
+  .hero-foot .bio em { font-style:normal; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.14em; color:var(--pink); margin-top:14px; }
+  #launch { display:block; margin:4px auto 18px; background:none; border:1.5px solid var(--pink); color:var(--text); border-radius:99px; padding:9px 20px; font:600 14px Inter,sans-serif; cursor:pointer; }
+  #launch:hover { background:var(--pink); color:var(--black); }
   .reveal { opacity:0; transform:translateY(30px); transition:opacity .7s,transform .7s; }
   .reveal.in { opacity:1; transform:none; }
 
@@ -150,7 +156,7 @@
   <div class="photo" role="img" aria-label="Ivan looking over Machu Picchu"></div>
   <div class="hero-name"><h1 class="display">Ivan<span>La Franca</span></h1></div>
   <div class="hero-foot">
-    <p>PhD candidate in Economics at UAB &amp; Barcelona School of Economics. I study economic growth and firm dynamics.</p>
+    <p class="bio"><strong>PhD candidate in Economics</strong><span>UAB &amp; Barcelona School of Economics</span><em>Economic growth · Firm dynamics</em></p>
     <div class="buttons">
       <a class="btn fill" href="CV_IvanLaFranca.pdf" target="_blank" rel="noopener">Download CV</a>
       <a class="btn" href="mailto:ivan.lafranca@bse.eu">Email me</a>
@@ -171,7 +177,8 @@
   </div>
   <div class="sim">
     <canvas id="firms" aria-label="Animation of firms entering, growing and exiting"></canvas>
-    <p>A toy economy: firms enter, grow or shrink at random, and exit. Click to launch a startup.</p>
+    <p>A toy economy: firms enter, grow or shrink at random, and exit.</p>
+    <button id="launch" type="button">Click to launch a startup</button>
   </div>
 </section>
 
@@ -284,7 +291,7 @@
     g.fillText('size ↑', 12, 20); g.fillText('age →', W - 50, H - 10);
   }
   for (let i = 0; i < 500; i++) step();            // start with a populated economy
-  c.addEventListener('click', () => firms.push(spawn(true)));
+  for (const el of [c, document.getElementById('launch')]) el.addEventListener('click', () => firms.push(spawn(true)));
   let visible = true;
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(c);
   (function loop() { if (visible) { if (!calm) step(); draw(); } requestAnimationFrame(loop); })();
