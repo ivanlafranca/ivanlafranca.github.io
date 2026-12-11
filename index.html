@@ -98,11 +98,12 @@
   #launch { display:block; margin:4px auto 18px; background:none; border:1.5px solid var(--pink); color:var(--text); border-radius:99px; padding:9px 20px; font:600 14px Inter,sans-serif; cursor:pointer; }
   #launch:hover { background:var(--pink); color:var(--black); }
   .about em { font-style:normal; color:var(--pink); }
-  .about .statement { font-size:clamp(23px,3.2vw,42px); font-weight:300; line-height:1.4; letter-spacing:-.01em; }
-  .about .statement > span { display:block; text-wrap:balance; }
-  .about .statement .gap { margin-top:.7em; }
-  .about .statement em { font-weight:500; }
   .about .keep { white-space:nowrap; }
+  .about { display:grid; grid-template-columns:auto 1fr; gap:6vw; align-items:center; }
+  .about h2 { margin:0; white-space:nowrap; }
+  .about p { font-size:clamp(21px,2.3vw,30px); font-weight:300; line-height:1.6; text-wrap:balance; }
+  .about em { font-weight:500; }
+  @media (max-width:900px) { .about { grid-template-columns:1fr; gap:24px; } }
   .reveal { opacity:0; transform:translateY(30px); transition:opacity .7s,transform .7s; }
   .reveal.in { opacity:1; transform:none; }
 
@@ -170,11 +171,7 @@
 
 <section id="about" class="about reveal">
   <h2 class="display">Ciao, I'm <em>Ivan</em></h2>
-  <p class="statement">
-    <span>I'm an Italian PhD candidate</span>
-    <span>at UAB and the <span class="keep">Barcelona School of Economics</span>.</span>
-    <span class="gap">I'm interested in <em class="keep">economic growth</em> and <em class="keep">firm dynamics</em>.</span>
-  </p>
+  <p>I'm an Italian PhD candidate at <span class="keep">UAB and the</span> <span class="keep">Barcelona School of Economics</span>, interested in <em class="keep">economic growth</em> and <em class="keep">firm dynamics</em>.</p>
 </section>
 
 <section id="research" class="research reveal">
@@ -185,7 +182,7 @@
   </div>
   <div class="sim">
     <canvas id="firms" aria-label="Animation of firms entering, growing and exiting"></canvas>
-    <p>A toy economy: most new firms fail young, a few take off.</p>
+    <p>A toy economy: firms take off, boom, crash and bounce back.</p>
     <button id="launch" type="button">Click to launch a startup</button>
   </div>
 </section>
@@ -273,18 +270,23 @@
     g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   }
   addEventListener('resize', resize); resize();
-  // every new firm draws its fate at random: most fail young, some stay small, very few take off
+  // every new firm draws its fate at random; none of them stays flat
   function spawn(mine = false) {
     const u = Math.random();
-    const drift = u < .07 ? .014 : u < .30 ? .0005 : -.006;
-    return { age: 0, size: 1, drift, mine, trail: [] };
+    let drift, wave = 0, turn = Infinity;                         // turn: age at which growth reverses
+    if (u < .25) drift = .01;                                     // takes off
+    else if (u < .55) { drift = .018; turn = 140 + Math.random() * 160; }   // big boom, then crash
+    else if (u < .82) { drift = .005; wave = .016; }              // ups and downs
+    else { drift = .012; turn = 50 + Math.random() * 70; }        // short rise, then fall
+    return { age: 0, size: 1, drift, wave, turn, phase: Math.random() * 6, mine, trail: [] };
   }
   let failed = [];   // your startups that closed, shown briefly as a cross
   function step() {
     if (Math.random() < .12 && firms.length < 90) firms.push(spawn());
     for (const f of firms) {
       f.age++;
-      f.size += f.drift + (Math.random() - .5) * .14;
+      if (f.age > f.turn) { f.drift = -.016; f.turn = Infinity; }
+      f.size += f.drift + f.wave * Math.sin(f.age / 35 + f.phase) + (Math.random() - .5) * .12;
       if (f.age % 4 === 0) { f.trail.push([f.age, f.size]); if (f.trail.length > 30) f.trail.shift(); }
     }
     failed = failed.filter(x => ++x.t < 150);
@@ -298,17 +300,17 @@
     const light = document.documentElement.classList.contains('light');
     const rosa = light ? '#d63d75' : '#f6a5c0', grey = light ? '#6f6066' : '#a89ca1', ink = light ? '#1d1418' : '#f3eef0';
     for (const f of firms) {
-      const big = f.size > 2.6, pink = big || f.mine;   // pink: yours, or one that made it
-      g.strokeStyle = pink ? rosa + 'aa' : grey + '33';
+      const pink = f.size > 2.6, yours = light ? ink : '#ffffff';   // pink: one that made it
+      g.strokeStyle = f.mine ? yours : pink ? rosa + 'aa' : grey + '33';
       g.lineWidth = f.mine ? 2 : 1;
       g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.age), Y(f.size)); g.stroke();
-      g.fillStyle = pink ? rosa : ink + 'aa';
+      g.fillStyle = f.mine ? yours : pink ? rosa : ink + 'aa';
       g.beginPath(); g.arc(X(f.age), Y(f.size), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
     }
     g.lineWidth = 2;
     for (const x of failed) {
       const px = X(x.age), py = Y(x.size);
-      g.strokeStyle = rosa; g.globalAlpha = 1 - x.t / 150;
+      g.strokeStyle = light ? ink : '#ffffff'; g.globalAlpha = 1 - x.t / 150;
       g.beginPath(); g.moveTo(px - 5, py - 5); g.lineTo(px + 5, py + 5); g.moveTo(px + 5, py - 5); g.lineTo(px - 5, py + 5); g.stroke();
     }
     g.globalAlpha = 1; g.lineWidth = 1;
