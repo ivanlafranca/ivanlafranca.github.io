@@ -280,21 +280,22 @@
     else { drift = .012; turn = 50 + Math.random() * 70; }        // short rise, then fall
     return { age: 0, size: 1, drift, wave, turn, phase: Math.random() * 6, mine, trail: [] };
   }
+  const MAXAGE = 420;
   let failed = [];   // your startups that closed, shown briefly as a cross
   function step() {
-    if (Math.random() < .045 && firms.length < 35) firms.push(spawn());
+    if (Math.random() < .11 && firms.length < 50) firms.push(spawn());
     for (const f of firms) {
       f.age++;
       if (f.age > f.turn) { f.drift = -.016; f.turn = Infinity; }
       f.size += f.drift + f.wave * Math.sin(f.age / 35 + f.phase) + (Math.random() - .5) * .08;
-      if (f.age % 4 === 0) { f.trail.push([f.age, f.size]); if (f.trail.length > 30) f.trail.shift(); }
+      if (f.age % 12 === 0) { f.trail.push([f.age, f.size]); if (f.trail.length > 10) f.trail.shift(); }
     }
     failed = failed.filter(x => ++x.t < 150);
     for (const f of firms) if (f.mine && f.size <= .35) failed.push({ age: f.age, size: f.size, t: 0 });
-    firms = firms.filter(f => f.size > .35 && f.age < 800);
+    firms = firms.filter(f => f.size > .35 && f.age < MAXAGE);
   }
-  const X = a => 20 + a / 800 * (W - 40);
-  const Y = s => H - 30 - Math.min(s, 9) / 9 * (H - 55);
+  const X = a => 20 + a / MAXAGE * (W - 40);
+  const Y = s => H - 30 - Math.min(s, 7) / 7 * (H - 55);
   function draw() {
     g.clearRect(0, 0, W, H);
     const light = document.documentElement.classList.contains('light');
@@ -321,7 +322,7 @@
   for (const el of [c, document.getElementById('launch')]) el.addEventListener('click', () => firms.push(spawn(true)));
   let visible = true, tickCount = 0;
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(c);
-  (function loop() { if (visible) { if (!calm && ++tickCount % 2 === 0) step(); draw(); } requestAnimationFrame(loop); })();
+  (function loop() { if (visible) { if (!calm && ++tickCount % 4 !== 0) step(); draw(); } requestAnimationFrame(loop); })();
 </script>
 <script src="assets/d3-array.min.js"></script>
 <script src="assets/d3-geo.min.js"></script>
