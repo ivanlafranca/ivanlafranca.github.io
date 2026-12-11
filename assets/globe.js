@@ -115,7 +115,9 @@
 
     // cities
     const small = W < 560;
-    for (const [name, [year, p, dx, dy, align]] of Object.entries(city)) {
+    for (const [name, [year, p, x0, y0, align0]] of Object.entries(city)) {
+      // on narrow screens Palermo's label goes under its dot, so it doesn't collide with Barcelona's
+      const [dx, dy, align] = small && name === 'Palermo' ? [0, 21, 'center'] : [x0, y0, align0];
       if (!front(p) || view.zoom < 1.7) continue;
       const [x, y] = projection(p);
       if (name === 'Barcelona' && !calm) {
