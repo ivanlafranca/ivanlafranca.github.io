@@ -96,6 +96,7 @@
   .hero-foot .bio span { font-size:17px; margin-top:4px; }
   .hero-foot .bio em { font-style:normal; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.14em; color:var(--pink); margin-top:14px; }
   #launch { display:block; margin:4px auto 18px; background:none; border:1.5px solid var(--pink); color:var(--text); border-radius:99px; padding:9px 20px; font:600 14px Inter,sans-serif; cursor:pointer; }
+  #launch, #firms, #theme { touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   #launch:hover { background:var(--pink); color:var(--black); }
   .about em { font-style:normal; color:var(--pink); }
   .about .keep { white-space:nowrap; }
@@ -108,11 +109,15 @@
   .reveal.in { opacity:1; transform:none; }
 
   @media (max-width:900px) {
-    nav ul { display:none; }
+    nav { flex-wrap:wrap; row-gap:8px; padding-top:12px; padding-bottom:10px; }
+    nav .navright { display:contents; }
+    nav ul { order:3; width:100%; justify-content:space-between; gap:0; font-size:11px; font-weight:600; letter-spacing:.03em; }
+    nav ul a { display:block; padding:5px 0; }
+    section { scroll-margin-top:20px; }
     .research,.off { grid-template-columns:1fr; }
     .cards { grid-template-columns:1fr 1fr; }
     .hero-foot { left:5vw; text-align:left; bottom:5%; }
-    .hero-name { top:10%; right:auto; left:5vw; text-align:left; }
+    .hero-name { top:100px; right:auto; left:5vw; text-align:left; }
     .buttons { justify-content:flex-start; }
     section { padding-top:75px; padding-bottom:75px; }
   }
@@ -136,6 +141,25 @@
   .light header::after { background:linear-gradient(180deg,#08060755 0%,transparent 35%,transparent 55%,#080607aa 100%); }
   .light header { border-bottom:6px solid #f6a5c0; }
   .light .off img, .light footer img { box-shadow:0 30px 60px #d63d7533; }
+
+  /* phones: smaller type */
+  @media (max-width:560px) {
+    .hero-name h1 { font-size:64px; }
+    .hero-foot .bio strong { font-size:18px; }
+    .hero-foot .bio span { font-size:15px; }
+    .hero-foot .bio em { font-size:11px; margin-top:10px; }
+    h2 { font-size:40px; margin-bottom:28px; }
+    .about p { font-size:17px; text-wrap:pretty; }
+    .about span.keep { white-space:normal; }
+    .research { gap:32px; }
+    .research .lead { font-size:17px; margin-bottom:16px; }
+    .research .muted { font-size:14px; }
+    .row .when { font-size:22px; }
+    .row h3 { font-size:16px; }
+    .row p { font-size:13.5px; }
+    .card h3 { font-size:28px; }
+    footer .big { font-size:52px; }
+  }
 </style>
 <script>if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light');</script>
 <noscript><style>.reveal { opacity:1; transform:none; }</style></noscript>
@@ -300,18 +324,20 @@
     g.clearRect(0, 0, W, H);
     const light = document.documentElement.classList.contains('light');
     const rosa = light ? '#d63d75' : '#f6a5c0', grey = light ? '#6f6066' : '#a89ca1', ink = light ? '#1d1418' : '#f3eef0';
+    const yours = light ? '#1769e0' : '#ffd23f';   // your startups: gold on black, blue on white
     for (const f of firms) {
-      const pink = f.size > 2.6, yours = light ? ink : '#ffffff';   // pink: one that made it
+      const pink = f.size > 2.6;                     // pink: one that made it
       g.strokeStyle = f.mine ? yours : pink ? rosa + 'aa' : grey + '33';
-      g.lineWidth = f.mine ? 2 : 1;
+      g.lineWidth = f.mine ? 2.5 : 1;
       g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.age), Y(f.size)); g.stroke();
       g.fillStyle = f.mine ? yours : pink ? rosa : ink + 'aa';
       g.beginPath(); g.arc(X(f.age), Y(f.size), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
+      if (f.mine) { g.lineWidth = 1.5; g.beginPath(); g.arc(X(f.age), Y(f.size), 5.5 + Math.min(f.size, 9) * .8, 0, 7); g.stroke(); }   // ring
     }
     g.lineWidth = 2;
     for (const x of failed) {
       const px = X(x.age), py = Y(x.size);
-      g.strokeStyle = light ? ink : '#ffffff'; g.globalAlpha = 1 - x.t / 150;
+      g.strokeStyle = yours; g.globalAlpha = 1 - x.t / 150;
       g.beginPath(); g.moveTo(px - 5, py - 5); g.lineTo(px + 5, py + 5); g.moveTo(px + 5, py - 5); g.lineTo(px - 5, py + 5); g.stroke();
     }
     g.globalAlpha = 1; g.lineWidth = 1;
