@@ -332,7 +332,6 @@
       g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.age), Y(f.size)); g.stroke();
       g.fillStyle = f.mine ? yours : pink ? rosa : ink + 'aa';
       g.beginPath(); g.arc(X(f.age), Y(f.size), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
-      if (f.mine) { g.lineWidth = 1.5; g.beginPath(); g.arc(X(f.age), Y(f.size), 5.5 + Math.min(f.size, 9) * .8, 0, 7); g.stroke(); }   // ring
     }
     g.lineWidth = 2;
     for (const x of failed) {
