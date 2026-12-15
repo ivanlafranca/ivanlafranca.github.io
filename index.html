@@ -305,13 +305,14 @@
     else if (u < .55) { drift = .018; turn = 140 + Math.random() * 160; }   // big boom, then crash
     else if (u < .82) { drift = .005; wave = .016; }              // ups and downs
     else { drift = .012; turn = 50 + Math.random() * 70; }        // short rise, then fall
-    return { age: 0, size: 1, drift, wave, turn, phase: Math.random() * 6, mine, trail: [] };
+    return { age: 0, size: 1, pa: 0, ps: 1, drift, wave, turn, phase: Math.random() * 6, mine, trail: [] };
   }
   const MAXAGE = 420;
   let failed = [];   // your startups that closed, shown briefly as a cross
   function step() {
     if (Math.random() < .11 && firms.length < 50) firms.push(spawn());
     for (const f of firms) {
+      f.pa = f.age; f.ps = f.size;                  // previous state, for smooth drawing between steps
       f.age++;
       if (f.age > f.turn) { f.drift = -.016; f.turn = Infinity; }
       f.size += f.drift + f.wave * Math.sin(f.age / 35 + f.phase) + (Math.random() - .5) * .08;
@@ -323,7 +324,7 @@
   }
   const X = a => 20 + a / MAXAGE * (W - 40);
   const Y = s => H - 30 - Math.min(s, 7) / 7 * (H - 55);
-  function draw() {
+  function draw(k = 1) {   // k: how far we are between the last two steps (0 to 1)
     g.clearRect(0, 0, W, H);
     const light = document.documentElement.classList.contains('light');
     const rosa = light ? '#d63d75' : '#f6a5c0', grey = light ? '#6f6066' : '#a89ca1', ink = light ? '#1d1418' : '#f3eef0';
@@ -332,9 +333,9 @@
       const pink = f.size > 2.6;                     // pink: one that made it
       g.strokeStyle = f.mine ? yours : pink ? rosa + 'aa' : grey + '33';
       g.lineWidth = f.mine ? 2.5 : 1;
-      g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.age), Y(f.size)); g.stroke();
+      g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.pa + (f.age - f.pa) * k), Y(f.ps + (f.size - f.ps) * k)); g.stroke();
       g.fillStyle = f.mine ? yours : pink ? rosa : ink + 'aa';
-      g.beginPath(); g.arc(X(f.age), Y(f.size), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
+      g.beginPath(); g.arc(X(f.pa + (f.age - f.pa) * k), Y(f.ps + (f.size - f.ps) * k), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
     }
     g.lineWidth = 2;
     for (const x of failed) {
@@ -348,9 +349,17 @@
   }
   for (let i = 0; i < 500; i++) step();            // start with a populated economy
   for (const el of [c, document.getElementById('launch')]) el.addEventListener('click', () => firms.push(spawn(true)));
-  let visible = true, tickCount = 0;
+  let visible = true, last = 0, acc = 0;
+  const STEP = 50;   // ms per step: 20 steps a second on any screen
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(c);
-  (function loop() { if (visible) { if (!calm && ++tickCount % 3 === 0) step(); draw(); } requestAnimationFrame(loop); })();
+  (function loop(now) {
+    const dt = Math.min(now - last, 100); last = now;   // capped, so a hidden tab does not fast-forward
+    if (visible) {
+      if (!calm) { acc += dt; while (acc >= STEP) { step(); acc -= STEP; } }
+      draw(calm ? 1 : acc / STEP);
+    }
+    requestAnimationFrame(loop);
+  })(performance.now());
 </script>
 <script src="assets/d3-array.min.js"></script>
 <script src="assets/d3-geo.min.js"></script>
