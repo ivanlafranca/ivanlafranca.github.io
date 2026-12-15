@@ -324,18 +324,21 @@
   }
   const X = a => 20 + a / MAXAGE * (W - 40);
   const Y = s => H - 30 - Math.min(s, 7) / 7 * (H - 55);
-  function draw(k = 1) {   // k: how far we are between the last two steps (0 to 1)
+  function draw(k = 1, a = 1) {   // a: how fast the shown size follows the real one   // k: how far we are between the last two steps (0 to 1)
     g.clearRect(0, 0, W, H);
     const light = document.documentElement.classList.contains('light');
     const rosa = light ? '#d63d75' : '#f6a5c0', grey = light ? '#6f6066' : '#a89ca1', ink = light ? '#1d1418' : '#f3eef0';
     const yours = light ? '#1769e0' : '#ffd23f';   // your startups: gold on black, blue on white
     for (const f of firms) {
+      // shown size follows the real size with a short lag: the random jitter no longer makes the dot tremble
+      const target = f.ps + (f.size - f.ps) * k;
+      f.ds = f.ds === undefined ? target : f.ds + (target - f.ds) * a;
       const pink = f.size > 2.6;                     // pink: one that made it
       g.strokeStyle = f.mine ? yours : pink ? rosa + 'aa' : grey + '33';
       g.lineWidth = f.mine ? 2.5 : 1;
-      g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.pa + (f.age - f.pa) * k), Y(f.ps + (f.size - f.ps) * k)); g.stroke();
+      g.beginPath(); f.trail.forEach(([a, s]) => g.lineTo(X(a), Y(s))); g.lineTo(X(f.pa + (f.age - f.pa) * k), Y(f.ds)); g.stroke();
       g.fillStyle = f.mine ? yours : pink ? rosa : ink + 'aa';
-      g.beginPath(); g.arc(X(f.pa + (f.age - f.pa) * k), Y(f.ps + (f.size - f.ps) * k), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
+      g.beginPath(); g.arc(X(f.pa + (f.age - f.pa) * k), Y(f.ds), 1.5 + Math.min(f.size, 9) * .8, 0, 7); g.fill();
     }
     g.lineWidth = 2;
     for (const x of failed) {
@@ -356,7 +359,7 @@
     const dt = Math.min(now - last, 100); last = now;   // capped, so a hidden tab does not fast-forward
     if (visible) {
       if (!calm) { acc += dt; while (acc >= STEP) { step(); acc -= STEP; } }
-      draw(calm ? 1 : acc / STEP);
+      draw(calm ? 1 : acc / STEP, calm ? 1 : 1 - Math.exp(-dt / 150));
     }
     requestAnimationFrame(loop);
   })(performance.now());
